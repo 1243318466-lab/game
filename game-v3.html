@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>安理 · 毕业日九站解谜</title>
+<style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#102b27}#world{display:block;border:0;width:100%;height:100%}</style>
+</head>
+<body>
+<iframe id="world" title="安徽理工大学三维校园" src="index.html?v=base20261231"></iframe>
+<script>
+(function(){
+  var frame=document.getElementById('world');
+  frame.addEventListener('load',function(){
+    var doc=frame.contentDocument, old=doc.getElementById('graduationGameRoot');
+    if(old)old.remove();
+    var style=doc.createElement('style');
+    style.textContent=`
+#graduationGameRoot{position:fixed;inset:0;z-index:20;pointer-events:none;font-family:"Microsoft YaHei UI","Microsoft YaHei",sans-serif;color:#193a34}
+#graduationGameRoot *{box-sizing:border-box}
+#graduationGameBadge{position:absolute;left:22px;top:92px;pointer-events:auto;background:rgba(255,253,246,.95);border:1px solid rgba(27,70,61,.18);border-radius:16px;padding:12px 16px;box-shadow:0 10px 30px rgba(15,48,40,.13);min-width:270px}
+#graduationGameBadge strong{display:block;font-size:16px;letter-spacing:.04em}
+#graduationGameBadge small{display:block;margin-top:3px;color:#63766e;font-size:12px}
+#graduationGameBadge .gameProgress{margin-top:10px;height:6px;border-radius:99px;background:#dbe8df;overflow:hidden}
+#graduationGameBadge .gameProgress i{display:block;height:100%;width:0;background:#b24b35;border-radius:99px;transition:width .25s}
+#gameClueOpen{position:absolute;right:22px;top:92px;pointer-events:auto;border:0;border-radius:12px;padding:11px 16px;background:#b24b35;color:#fffaf0;font-weight:700;box-shadow:0 8px 22px rgba(106,47,31,.25);cursor:pointer}
+#gameClueOpen:hover{background:#933c2b}
+#gameClueOpen:disabled{background:#6f817a;cursor:not-allowed;opacity:.92}
+#gameClueOpen.ready{background:#176c52;animation:cluePulse 1.6s ease-in-out infinite}
+#gameArrival{display:block;margin-top:8px;color:#9a4734;font-size:12px;line-height:1.45}
+@keyframes cluePulse{0%,100%{box-shadow:0 8px 22px rgba(106,47,31,.25)}50%{box-shadow:0 8px 28px rgba(23,108,82,.55)}}
+#gameClueBackdrop{position:absolute;inset:0;background:rgba(18,34,31,.44);display:none;pointer-events:auto;align-items:center;justify-content:center;padding:18px}
+#gameClueBackdrop.open{display:flex}
+#gameCluePanel{width:min(950px,calc(100vw - 28px));max-height:min(870px,calc(100vh - 36px));overflow:auto;background:#fffdf7;border-radius:22px;box-shadow:0 24px 70px rgba(0,0,0,.32);padding:24px}
+#gameCluePanel header{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;border-bottom:1px solid #e5e9df;padding-bottom:16px}
+#gameCluePanel h2{margin:0;font-size:23px}
+#gameCluePanel .sub{margin-top:5px;color:#718179;font-size:13px}
+#gameClueClose{border:0;background:#e8eee7;color:#21443b;border-radius:10px;padding:7px 11px;cursor:pointer}
+#gameStationRail{display:grid;grid-template-columns:repeat(9,1fr);gap:7px;margin:18px 0}
+.gameStation{border:1px solid #d7e0d8;background:#f5f8f3;border-radius:11px;padding:8px 4px;cursor:pointer;text-align:center;font-size:10px;color:#64776d;min-width:0}
+.gameStation strong{display:block;font-size:14px;color:#2a594b;margin-bottom:3px}
+.gameStation.active{background:#e9f2e8;border-color:#b24b35;color:#8d392a;box-shadow:inset 0 -3px #b24b35}
+.gameStation.done{background:#d9eee0;border-color:#8dc29c;color:#2f7150}
+.gameStation:disabled{cursor:not-allowed;opacity:.68}
+#gamePuzzleTitle{font-size:19px;font-weight:800;color:#21443b;margin:12px 0 8px}
+#gamePuzzleText{font-size:14px;line-height:1.75;background:#f7f4e9;border-left:4px solid #b24b35;padding:13px 16px;border-radius:9px;white-space:pre-wrap}
+#gamePuzzleRule{font-size:12px;color:#7d776a;margin-top:8px}
+#gamePuzzleArea{margin-top:14px}
+.gameStory{font-size:14px;line-height:1.7;color:#465c53;margin-bottom:12px}
+.gameCard{border:1px solid #dce5dc;background:#fbfcf8;border-radius:14px;padding:13px;margin:9px 0}
+.gameCard h4{margin:0 0 7px;color:#285b4d;font-size:14px}
+.gameButton{border:0;border-radius:9px;background:#1b594d;color:white;padding:9px 13px;font-weight:700;cursor:pointer;margin:4px 5px 4px 0}
+.gameButton.soft{background:#e7eee8;color:#285448}
+.gameButton.warn{background:#a44a36}
+.gameButton:disabled{opacity:.5;cursor:not-allowed}
+.gameStatus{min-height:22px;color:#6d766e;font-size:13px;margin-top:8px}
+#gameAnswerRow{display:flex;gap:9px;margin-top:17px}
+#gameAnswerInput{flex:1;min-width:0;border:1px solid #cfd9d0;border-radius:10px;padding:12px 13px;background:#fff;font-size:15px}
+#gameAnswerSubmit{border:0;border-radius:10px;background:#1b594d;color:white;padding:11px 18px;font-weight:700;cursor:pointer;white-space:nowrap}
+#gameHint{border:0;background:transparent;color:#a04432;text-decoration:underline;cursor:pointer;margin-top:10px;padding:2px 0}
+#gameFeedback{min-height:25px;margin-top:10px;font-size:13px;font-weight:700}
+#gameFeedback.ok{color:#28734b}#gameFeedback.bad{color:#a64231}
+#gameCodeBox{display:none;margin-top:16px;border-radius:14px;padding:17px 18px;background:#193a34;color:#fffdf7}
+#gameCodeBox strong{font-size:28px;letter-spacing:.18em;color:#ffd36d}
+#gameCredits{font-size:11px;color:#7e887f;margin-top:17px;line-height:1.5}
+.morseStrip{display:flex;align-items:center;gap:6px;padding:8px 10px;background:#173b34;border-radius:9px;color:#fff;margin:6px 0}
+.morseStrip b{width:22px;color:#f6cd70}.morseMark{display:inline-block;height:18px;border-radius:4px;background:#f6cd70}.morseMark.dot{width:8px}.morseMark.dash{width:28px}
+.morseHint{color:#c8ddd0;font-size:11px;margin-left:auto}
+.pianoSheet{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:10px 0}
+.measure{position:relative;height:105px;border:1px solid #d7ded4;border-radius:10px;background:repeating-linear-gradient(to bottom,transparent 0 17px,#afbbb1 17px 18px);overflow:hidden}
+.measure .bar{position:absolute;top:0;bottom:0;width:1px;background:#b9c5bb;right:4px}
+.noteDot{position:absolute;width:12px;height:9px;border-radius:50%;background:#263d36;transform:translate(-50%,-50%);box-shadow:0 1px 0 #fff}
+.noteStem{position:absolute;width:2px;height:17px;background:#263d36;transform:translate(-1px,-100%)}
+.measureLabel{position:absolute;left:7px;bottom:5px;font-size:10px;color:#6b7d74}
+#pianoKeys{display:flex;gap:3px;align-items:stretch;height:125px;background:#173b34;padding:9px;border-radius:12px;overflow:auto}
+.pianoKey{flex:1;min-width:42px;border:0;border-radius:0 0 8px 8px;background:linear-gradient(#fff,#e5ece7);color:#456157;cursor:pointer;box-shadow:inset 0 -4px 0 #c8d4cc;font-size:11px}
+.pianoKey:hover,.pianoKey.hit{background:#ffd979;color:#493719}.pianoKey:nth-child(2n){background:linear-gradient(#f8fbf9,#dae6de)}
+#traceCanvas{display:block;width:100%;max-width:560px;height:132px;border-radius:12px;background:#eef4ed;border:1px dashed #a8bead;margin-top:10px}
+.layerStage{height:230px;border-radius:14px;background:linear-gradient(135deg,#d9ece1,#f1e6c5);position:relative;overflow:hidden;border:1px solid #c5d7c8;margin:9px 0}
+.layerSheet{position:absolute;width:190px;height:125px;left:50%;top:50%;margin:-62px 0 0 -95px;border:2px solid rgba(27,89,77,.75);background:rgba(255,252,225,.47);border-radius:9px;padding:10px;text-align:center;color:#245749;font-weight:800;letter-spacing:.12em;transition:transform .25s;box-shadow:0 4px 10px rgba(30,71,55,.1)}
+.layerSheet span{display:block;font-size:12px;letter-spacing:0;color:#5b7a6c;margin-top:19px}.layerSheet[data-i="1"]{margin-left:-145px;margin-top:-52px}.layerSheet[data-i="2"]{margin-left:-45px;margin-top:-77px}
+.logicTable{width:100%;border-collapse:collapse;margin:8px 0}.logicTable th,.logicTable td{border-bottom:1px solid #dfe7df;padding:8px;text-align:left;font-size:13px}.logicTable select{width:100%;border:1px solid #cad8ce;border-radius:7px;padding:6px;background:white;color:#26483e}
+.clueList{margin:7px 0 0 19px;padding:0;color:#5f6d66;font-size:13px;line-height:1.75}
+.receiptTable{width:100%;border-collapse:collapse}.receiptTable th,.receiptTable td{padding:7px 5px;border-bottom:1px solid #e2e7df;font-size:13px}.receiptTable input{width:75px;border:1px solid #cad8ce;border-radius:7px;padding:6px}.decodedWord{display:inline-block;margin-top:9px;padding:8px 12px;border-radius:8px;background:#193a34;color:#ffd979;letter-spacing:.2em;font-weight:800}
+.nonogramWrap{display:flex;gap:12px;align-items:flex-start;overflow:auto}.nonogramTable{border-collapse:collapse}.nonogramTable td{width:28px;height:28px;border:1px solid #b6c8bc;background:#fff;cursor:pointer}.nonogramTable td.on{background:#24594b;box-shadow:inset 0 0 0 3px #d8ebdb}.nonogramTable th{font-size:10px;color:#64766d;padding:2px;min-width:24px}.clueCols{display:flex;gap:5px;align-items:flex-end;margin-left:55px;margin-bottom:2px}.colClue{width:28px;text-align:center;font-size:10px;line-height:1.15;color:#64766d;white-space:pre-line}
+.orienteer{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.markerCard{border:1px solid #ccdacf;border-radius:12px;background:#f7faf5;padding:12px;text-align:left;cursor:pointer;min-height:75px;color:#2d594d}.markerCard.selected{background:#d9eee0;border-color:#32765b}.markerCard small{display:block;color:#7b877e;margin-top:5px}
+.bookShelf{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.bookCard{border:1px solid #d4ded4;border-radius:11px;background:#fbfcf8;padding:12px;cursor:pointer;min-height:150px;box-shadow:0 4px 0 #dbe7dc}.bookCard.selected{box-shadow:0 4px 0 #b24b35;border-color:#b24b35;transform:translateY(2px)}.bookSpine{height:74px;border-radius:5px;background:#376858;color:#f7df9c;display:flex;align-items:center;justify-content:center;font-weight:800;letter-spacing:.06em;margin-bottom:8px}.bookCard:nth-child(2) .bookSpine{background:#9b523b}.bookCard:nth-child(3) .bookSpine{background:#405b7b}
+.finalOrder{display:flex;flex-wrap:wrap;gap:6px;min-height:44px;padding:8px;border-radius:10px;background:#eef4ed}.orderChip{border:0;border-radius:8px;padding:7px 9px;background:#d5e9db;color:#245849;font-size:12px}.sealGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:9px 0}.seal{border:1px dashed #b4c9b6;border-radius:10px;padding:10px;background:#fafcf7;cursor:pointer;font-size:12px}.seal.locked{opacity:.45;cursor:not-allowed}.seal.used{background:#d9eee0;border-color:#4c9068}
+@media(max-width:700px){#graduationGameBadge{left:10px;top:74px;min-width:218px;padding:9px 11px}#gameClueOpen{right:10px;top:74px;padding:9px 11px}.gameStation{font-size:8px;padding:7px 2px}.gameStation strong{font-size:12px}#gameCluePanel{padding:17px;border-radius:16px}.pianoSheet{grid-template-columns:repeat(5,150px);overflow:auto}.bookShelf{grid-template-columns:1fr}.orienteer{grid-template-columns:1fr}}
+`;
+    doc.head.appendChild(style);
+    var script=doc.createElement('script');
+    script.textContent=`
+(function(){
+'use strict';
+var places=['南门','厚德馆','百川河','信苑宿舍楼','信义食堂','一附院','志诚操场','图书馆','医学院'];
+var steps=[
+ {place:'南门',target:'厚德馆',kind:'morse',title:'门禁灯语',text:'门卫室的旧对讲机在毕业典礼开始前反复闪烁。门卫只留下两条规则。短闪算点，长闪算横线。每个字母之间有一段停顿。\\n\\n把五组灯语还原成一个英文地名，再在校园地图中找到它对应的建筑。',hint:'五组节拍分别是 H、O、U、D、E 的摩斯写法。',accept:['厚德馆','HOUDE','HOUDE HALL']},
+ {place:'厚德馆',target:'百川河',kind:'piano',title:'未完成的毕业曲',text:'舞台边的琴谱没有曲名。每个小节只有一条旋律线，四周也没有歌词。请把每个小节的音符落点按顺序弹出来，再观察下方轨迹。\\n\\n轨迹读出的是一个英文地点词，地图会告诉你它在校园中的对应位置。',hint:'一小节弹错后会回到开头。先看音符在五线谱上的高度，再找钢琴上对应的键。',accept:['百川河','RIVER','BAICHUAN RIVER']},
+ {place:'百川河',target:'信苑宿舍楼',kind:'layers',title:'河面下的三张图',text:'河岸长椅下压着三张半透明胶片。每张只有一段河岸线、一个桥墩标记和一枚方向点。单独看它们都像废图。\\n\\n把三张图旋到同一方向，使三个桥墩标记重合，隐藏的字样才会出现。',hint:'先让带三角缺口的那张朝北，再把另外两张分别顺时针和逆时针转到桥墩重合。',accept:['信苑宿舍楼','信苑','XINYUAN','XIN DORM']},
+ {place:'信苑宿舍楼',target:'信义食堂',kind:'logic',title:'寄存柜的错位名单',text:'宿舍管理员把三名毕业生的行李信息打乱了。每个人只有一个箱子颜色和一个离开时间。根据证词还原三行信息。\\n\\n所有关系都必须同时成立，之后才会出现下一站的预约单。',hint:'先锁定最早离开的人，再利用“林比陈晚”确定剩余两个时间。',accept:['信义食堂','义苑食堂','CANTEEN','XINYI CANTEEN']},
+ {place:'信义食堂',target:'一附院',kind:'receipt',title:'被改过的结账单',text:'毕业聚餐的原始菜单与打印小票之间有八处差额。收银员把“应付金额减去实付金额”的结果按取餐顺序写在背面，并注明 A=1、B=2……Z=26。\\n\\n算出八个差额，得到一个英文地点词，再判断它在校园地图中的建筑。',hint:'每一行单独计算，不要把金额先合计。八个数字转换后会得到 HOSPITAL。',accept:['一附院','附属医院','校医院','医院','HOSPITAL']},
+ {place:'一附院',target:'志诚操场',kind:'nonogram',title:'墙上的黑白网格',text:'医院值班室外的留言板被撕走一角，只剩下行列数字。数字表示连续黑格的组数和长度。完成图形后，判断它代表校园中的哪类场地。\\n\\n每行和每列都要同时符合提示，图形存在唯一解。',hint:'先从只有一个可能位置的行开始，再用已经确定的黑格压缩相邻行的范围。',accept:['志诚操场','至诚操场','至诚体育场','TRACK','ZHICHENG STADIUM']},
+ {place:'志诚操场',target:'图书馆',kind:'orienteer',title:'最后一圈的定向卡',text:'操场看台下发现一张定向活动的残卡。它要求从“西北角的起点”出发，依次寻找四个标记。每个标记都只有一个方向词，顺序错一次就必须重新开始。\\n\\n按照路线完成四个标记后，卡片背面会出现下一站的建筑轮廓。',hint:'顺序是“终点线、南侧看台、东侧树影、西入口”，每次点击都会记录足迹。',accept:['图书馆','LIBRARY']},
+ {place:'图书馆',target:'医学院',kind:'books',title:'无法归还的书',text:'借阅台上有三本没有条码的临时书。便签写着“先无章，再厚页，最后红边”。每本书内页都有一行看似普通的毕业寄语。\\n\\n按便签顺序取书，再在指定页码位置提取字母。得到的英文词会指向校园内的下一栋建筑。',hint:'没有借阅章的是蓝色书，页码最多的是绿色书，红边书最后。',accept:['医学院','MEDICAL','MEDICAL SCHOOL']},
+ {place:'医学院',target:'终局密码',kind:'final',title:'时间胶囊的八枚封蜡',text:'前八站得到的封蜡上分别留有一个数字。数字本身没有顺序，只有沿着猫走过的路线排列后才会成为一条日期。\\n\\n把八枚封蜡按路线放入时间轴，再读出日期。密码锁要求输入月份和日期，月份不补零。',hint:'路线顺序就是你完成八站的顺序。日期会呈现为 2023 年 6 月 7 日。',accept:['607']}
+];
+var gameLocations=[
+ {place:'南门',x:0,y:-502,radius:28},
+ {place:'厚德馆',x:80,y:-426,radius:30},
+ {place:'百川河',x:7,y:-231,radius:30},
+ {place:'信苑宿舍楼',x:250,y:-303,radius:30},
+ {place:'信义食堂',x:481,y:-289,radius:30},
+ {place:'一附院',x:674,y:327,radius:34},
+ {place:'志诚操场',x:308,y:386,radius:34},
+ {place:'图书馆',x:3.81,y:223,radius:30},
+ {place:'医学院',x:444,y:76,radius:34}
+];
+var saved=parseInt(localStorage.getItem('austGraduationSolvedV3')||'0',10);if(!isFinite(saved)||saved<0||saved>9)saved=0;
+var solved=saved,active=Math.min(saved,8),locationReady=false;
+var pstate=steps.map(function(){return {ready:false,extra:{}}});
+var root=document.createElement('div');root.id='graduationGameRoot';
+root.innerHTML='<div id="graduationGameBadge"><strong>🐾 毕业典礼 · 九站调查</strong><small>在安徽理工大学淮南校区的三维模型中找回时间胶囊</small><span id="gameArrival"></span><div class="gameProgress"><i></i></div></div><button id="gameClueOpen">打开线索板</button><div id="gameClueBackdrop"><section id="gameCluePanel" role="dialog" aria-modal="true"><header><div><h2>毕业日调查档案</h2><div class="sub">走到当前地点后，线索才会从场景中显现。每站都使用一种不同的解谜方式。</div></div><button id="gameClueClose">关闭</button></header><div id="gameStationRail"></div><div id="gamePuzzleTitle"></div><div id="gamePuzzleText"></div><div id="gamePuzzleRule"></div><div id="gamePuzzleArea"></div><div id="gameAnswerRow"><input id="gameAnswerInput" autocomplete="off" placeholder="输入你推断的下一地点"><button id="gameAnswerSubmit">验证地点</button></div><button id="gameHint">获取提示</button><div id="gameFeedback"></div><div id="gameCodeBox">八站线索已闭合。时间胶囊要求的终局密码是 <strong>607</strong></div><div id="gameCredits">校园三维场景来自 xcwxcwxcw321-sketch/aust-campus 的公开发布包。原项目署名与许可见其 reference/CREDITS.md。模型中的医院建筑标注为“校医院”，本游戏按你的剧情称作“一附院”。</div></section></div>';
+document.body.appendChild(root);
+var rail=document.getElementById('gameStationRail'),title=document.getElementById('gamePuzzleTitle'),text=document.getElementById('gamePuzzleText'),rule=document.getElementById('gamePuzzleRule'),area=document.getElementById('gamePuzzleArea'),input=document.getElementById('gameAnswerInput'),feedback=document.getElementById('gameFeedback'),codeBox=document.getElementById('gameCodeBox'),progress=root.querySelector('.gameProgress i'),openBtn=document.getElementById('gameClueOpen'),arrival=document.getElementById('gameArrival');
+function norm(v){return String(v||'').trim().toUpperCase().replace(/[\\s·,，。]/g,'')}
+function currentPlayerXY(){try{if(typeof street==='undefined'||!street||typeof x!=='number'||typeof y!=='number')return null;return [x,y]}catch(e){return null}}
+function updateLocationGate(){
+ var target=gameLocations[solved];
+ if(!target){locationReady=true;openBtn.disabled=false;openBtn.classList.add('ready');openBtn.textContent='查看终局档案';arrival.textContent='九站已完成，可以回看终局档案';return}
+ var pos=currentPlayerXY(),dist=pos?Math.hypot(pos[0]-target.x,pos[1]-target.y):Infinity;
+ locationReady=dist<=target.radius;
+ if(!pos){openBtn.disabled=true;openBtn.classList.remove('ready');openBtn.textContent='前往 '+target.place;arrival.textContent='请点击“开始漫游”，前往 '+target.place}
+ else if(locationReady){openBtn.disabled=false;openBtn.classList.add('ready');openBtn.textContent='打开线索 · '+target.place;arrival.textContent='已到达 '+target.place+'，线索已解锁。'}
+ else{openBtn.disabled=true;openBtn.classList.remove('ready');openBtn.textContent='前往 '+target.place;arrival.textContent='当前目标：'+target.place+' · 还需接近 '+Math.max(0,Math.round(dist-target.radius))+' 米'}
+}
+places.forEach(function(place,i){var b=document.createElement('button');b.className='gameStation';b.innerHTML='<strong>'+(i+1)+'</strong>'+place;b.onclick=function(){if(i<solved||(i===solved&&locationReady)){active=i;render()}};rail.appendChild(b)});
+function setStatus(msg,ok){var el=document.getElementById('gameCustomStatus');if(el){el.textContent=msg;el.style.color=ok?'#28734b':'#6d766e'}}
+function setReady(msg){pstate[active].ready=true;setStatus(msg,true)}
+function makeAnswer(){input.value='';input.placeholder=active===8?'输入三位终局密码':'输入你推断的下一地点';}
+function drawMorse(){
+ var groups=[['H','....'],['O','---'],['U','..-'],['D','-..'],['E','.']];
+ area.innerHTML='<div class="gameStory">对讲机的五组节拍已经固定。先观察短闪与长闪，再按组拆成字母。<span class="morseHint">点击“校验节拍”后才会出现中间结果</span></div>'+groups.map(function(g){return '<div class="morseStrip"><b>'+g[0]+'</b>'+g[1].split('').map(function(c){return '<i class="morseMark '+(c==='.'?'dot':'dash')+'"></i>'}).join('')+'<span class="morseHint">'+(g[1].length)+' 个节拍</span></div>'}).join('')+'<div><button class="gameButton" id="morseCheck">校验节拍</button></div><div id="gameCustomStatus" class="gameStatus">尚未完成节拍拆分</div>';
+ document.getElementById('morseCheck').onclick=function(){setReady('节拍拆分结果为 HOUDE。请在地图语境中输入对应建筑。')};
+}
+var musicMeasures=[[1,3,4,2,1],[5,4,3,2,1],[2,4,6,4,2],[1,2,3,4,5],[1,3,5,3,1]],musicLetters=['R','I','V','E','R'];
+function drawStaff(){
+ return musicMeasures.map(function(seq,mi){return '<div class="measure">'+seq.map(function(n,ni){var top=82-n*11;return '<i class="noteDot" style="left:'+((ni+1)/(seq.length+1)*86+5)+'%;top:'+top+'px"></i><i class="noteStem" style="left:'+((ni+1)/(seq.length+1)*86+5)+'%;top:'+(top-1)+'px"></i>'}).join('')+'<i class="bar"></i><span class="measureLabel">小节 '+(mi+1)+'</span></div>'}).join('');
+}
+function drawTrace(canvas,count){
+ var ctx=canvas.getContext('2d'),w=canvas.width=canvas.clientWidth*2,h=canvas.height=canvas.clientHeight*2;ctx.scale(2,2);var cw=canvas.clientWidth,ch=canvas.clientHeight;ctx.clearRect(0,0,cw,ch);ctx.strokeStyle='#1b594d';ctx.lineWidth=3;ctx.lineCap='round';ctx.lineJoin='round';
+ var glyphs={R:[[0,1],[0,0],[.55,0],[.8,.2],[.55,.4],[0,.4],[.8,1]],I:[[.15,0],[.7,0],[.425,0],[.425,1],[.15,1],[.7,1]],V:[[0,0],[.4,1],[.8,0]],E:[[.8,0],[0,0],[0,1],[.8,1],[0,.5],[.65,.5]]};
+ for(var i=0;i<count;i++){var letter=musicLetters[i],pts=glyphs[letter],ox=14+i*(cw-28)/5,scale=(cw-48)/5,sy=16,sx=scale*.72;ctx.beginPath();pts.forEach(function(p,j){var xx=ox+p[0]*sx,yy=sy+p[1]*(ch-31);if(j)ctx.lineTo(xx,yy);else ctx.moveTo(xx,yy)});ctx.stroke();ctx.fillStyle='#6d8478';ctx.font='11px sans-serif';ctx.fillText(letter,ox+sx*.35,ch-8)}
+}
+function tone(n){try{var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;var ac=window.__austAudio||(window.__austAudio=new AC()),o=ac.createOscillator(),g=ac.createGain();o.frequency.value=220*Math.pow(2,n/12);g.gain.setValueAtTime(.07,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.28);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.3)}catch(e){}}
+function drawPiano(){
+ var st=pstate[active];if(!st.extra.seq)st.extra={seq:[],m:0};
+ area.innerHTML='<div class="gameStory">五段旋律对应五个轨迹字母。音符只告诉你相对音高，琴键也没有标注字母。每小节必须完整弹对，之后才会留下可观察的轨迹。</div><div class="pianoSheet">'+drawStaff()+'</div><div id="pianoKeys">'+Array.from({length:8},function(_,i){return '<button class="pianoKey" data-n="'+i+'">键 '+(i+1)+'</button>'}).join('')+'</div><canvas id="traceCanvas"></canvas><div id="gameCustomStatus" class="gameStatus">当前小节 1 / 5，已弹 0 个音</div>';
+ var canvas=document.getElementById('traceCanvas');drawTrace(canvas,st.extra.m);
+ area.querySelectorAll('.pianoKey').forEach(function(btn){btn.onclick=function(){var n=+btn.dataset.n;tone(n);btn.classList.add('hit');setTimeout(function(){btn.classList.remove('hit')},140);var target=musicMeasures[st.extra.m];st.extra.seq.push(n);if(target[st.extra.seq.length-1]!==n){st.extra.seq=[];setStatus('这一小节的指法不成立，已经回到小节开头。',false);return}if(st.extra.seq.length===target.length){st.extra.m++;st.extra.seq=[];drawTrace(canvas,st.extra.m);if(st.extra.m===5)setReady('五段轨迹已经完成。请观察画布上的字母形状，再输入校园地点。');else setStatus('第 '+st.extra.m+' 小节完成，继续下一小节。',true)}else setStatus('当前小节 '+(st.extra.m+1)+' / 5，已弹 '+st.extra.seq.length+' 个音',false)}});
+}
+function drawLayers(){
+ var st=pstate[active];if(!st.extra.rot)st.extra.rot=[0,0,0];
+ area.innerHTML='<div class="gameStory">三张胶片都可以旋转。请根据桥墩的缺口和北向三角，找到唯一重合状态。</div><div class="layerStage">'+[0,1,2].map(function(i){return '<div class="layerSheet" data-i="'+i+'" id="layer'+i+'">胶片 '+String.fromCharCode(65+i)+'<span>河岸线 · 桥墩 · 方位点</span></div>'}).join('')+'</div><div>'+[0,1,2].map(function(i){return '<button class="gameButton soft" id="rot'+i+'">胶片 '+String.fromCharCode(65+i)+' 旋转</button>'}).join('')+'</div><div id="gameCustomStatus" class="gameStatus">当前角度 0° / 0° / 0°</div>';
+ function refresh(){st.extra.rot.forEach(function(r,i){document.getElementById('layer'+i).style.transform='rotate('+r+'deg)';});setStatus('当前角度 '+st.extra.rot.join('° / ')+'°',false);if(st.extra.rot[0]===90&&st.extra.rot[1]===270&&st.extra.rot[2]===0)setReady('三张胶片已经重合，隐藏字样是 XINYUAN。')}
+ [0,1,2].forEach(function(i){document.getElementById('rot'+i).onclick=function(){st.extra.rot[i]=(st.extra.rot[i]+90)%360;refresh()}});refresh();
+}
+function drawLogic(){
+ var st=pstate[active];if(!st.extra.rows)st.extra.rows=[{c:'',t:''},{c:'',t:''},{c:'',t:''}];var people=['林','周','陈'],colors=['红','蓝','绿'],times=['08:10','08:20','08:30'];
+ area.innerHTML='<div class="gameCard"><h4>证词</h4><ul class="clueList"><li>绿色行李箱的主人最早离开。</li><li>林的箱子不是红色，且林比陈晚离开。</li><li>周没有使用蓝色箱子。</li><li>08:20 离开的人带走了毕业相册。</li><li>陈没有带毕业相册。</li></ul></div><table class="logicTable"><thead><tr><th>人物</th><th>箱子颜色</th><th>离开时间</th></tr></thead><tbody>'+people.map(function(p,i){return '<tr><td>'+p+'</td><td><select class="logicColor" data-i="'+i+'"><option value="">选择</option>'+colors.map(function(c){return '<option value="'+c+'" '+(st.extra.rows[i].c===c?'selected':'')+'>'+c+'</option>'}).join('')+'</select></td><td><select class="logicTime" data-i="'+i+'"><option value="">选择</option>'+times.map(function(t){return '<option value="'+t+'" '+(st.extra.rows[i].t===t?'selected':'')+'>'+t+'</option>'}).join('')+'</select></td></tr>'}).join('')+'</tbody></table><button class="gameButton" id="logicCheck">核对关系</button><div id="gameCustomStatus" class="gameStatus">三行信息尚未闭合</div>';
+ area.querySelectorAll('.logicColor').forEach(function(el){el.onchange=function(){st.extra.rows[+el.dataset.i].c=el.value}});area.querySelectorAll('.logicTime').forEach(function(el){el.onchange=function(){st.extra.rows[+el.dataset.i].t=el.value}});
+ document.getElementById('logicCheck').onclick=function(){var ok=JSON.stringify(st.extra.rows)===JSON.stringify([{c:'蓝',t:'08:30'},{c:'绿',t:'08:10'},{c:'红',t:'08:20'}]);if(ok)setReady('证词全部成立。预约单上的地点词是 CANTEEN。');else setStatus('至少有一条证词被违反，检查颜色与时间是否重复。',false)};
+}
+function drawReceipt(){
+ var st=pstate[active];var a=[18,25,29,26,19,30,11,22],b=[10,10,10,10,10,10,10,10];if(!st.extra.diffs)st.extra.diffs=Array(8).fill('');
+ area.innerHTML='<div class="gameStory">每一行都是“应付金额 / 实付金额”。请逐行计算差额并填入。全部正确后，差额会转换成八个字母。</div><table class="receiptTable"><thead><tr><th>取餐序号</th><th>应付</th><th>实付</th><th>差额</th></tr></thead><tbody>'+a.map(function(v,i){return '<tr><td>'+(i+1)+'</td><td>¥'+v+'</td><td>¥'+b[i]+'</td><td><input class="diffInput" data-i="'+i+'" inputmode="numeric" value="'+st.extra.diffs[i]+'"></td></tr>'}).join('')+'</tbody></table><button class="gameButton" id="receiptCheck">核对八行差额</button><div id="gameCustomStatus" class="gameStatus">等待计算</div>';
+ area.querySelectorAll('.diffInput').forEach(function(el){el.oninput=function(){st.extra.diffs[+el.dataset.i]=el.value}});document.getElementById('receiptCheck').onclick=function(){var want=['8','15','19','16','9','20','1','12'];if(JSON.stringify(st.extra.diffs)===JSON.stringify(want))setReady('差额转换后得到 HOSPITAL。请输入它在校园中的中文地点。');else setStatus('有差额不对。按“应付减实付”逐行检查。',false)};
+}
+var mono=[[0,1,1,1,1,1,1,0],[1,1,0,0,0,0,1,1],[1,0,0,0,0,0,0,1],[1,0,0,0,0,0,0,1],[1,0,0,0,0,0,0,1],[1,1,0,0,0,0,1,1],[0,1,1,1,1,1,1,0],[0,0,0,1,1,0,0,0]];
+function runs(arr){var out=[],n=0;arr.forEach(function(v){if(v)n++;else if(n){out.push(n);n=0}});if(n)out.push(n);return out.length?out.join(' '):'—'}
+function drawNonogram(){
+ var st=pstate[active];if(!st.extra.cells)st.extra.cells=Array.from({length:8},function(){return Array(8).fill(0)});var col=Array.from({length:8},function(_,c){return runs(mono.map(function(row){return row[c]}))});
+ area.innerHTML='<div class="gameStory">点击方格涂黑。行列数字表示黑格组的长度，组与组之间至少隔一个空格。完成后图案会成为一处校园场地的俯视轮廓。</div><div class="nonogramWrap"><table class="nonogramTable"><thead><tr><th></th>'+col.map(function(v){return '<th>'+v.replace(/ /g,'<br>')+'</th>'}).join('')+'</tr></thead><tbody>'+mono.map(function(_,r){return '<tr><th>'+runs(mono[r])+'</th>'+mono[r].map(function(_,c){return '<td data-r="'+r+'" data-c="'+c+'" class="'+(st.extra.cells[r][c]?'on':'')+'"></td>'}).join('')+'</tr>'}).join('')+'</tbody></table></div><button class="gameButton" id="nonoCheck">检查图形</button><div id="gameCustomStatus" class="gameStatus">已涂黑 '+st.extra.cells.flat().filter(Boolean).length+' 格</div>';
+ area.querySelectorAll('.nonogramTable td').forEach(function(cell){cell.onclick=function(){var r=+cell.dataset.r,c=+cell.dataset.c;st.extra.cells[r][c]=st.extra.cells[r][c]?0:1;cell.classList.toggle('on',!!st.extra.cells[r][c]);setStatus('已涂黑 '+st.extra.cells.flat().filter(Boolean).length+' 格',false)}});document.getElementById('nonoCheck').onclick=function(){var ok=JSON.stringify(st.extra.cells)===JSON.stringify(mono);if(ok)setReady('图形是一圈跑道，方向卡指向 ZHICHENG STADIUM。');else setStatus('图形还没有闭合，检查行列组之间的空格。',false)};
+}
+function drawOrienteer(){
+ var st=pstate[active];if(!st.extra.seq)st.extra.seq=[];var cards=[['终点线','西北角的第一枚标记'],['南侧看台','经过终点后向南'],['东侧树影','看台右侧的细长阴影'],['西入口','最后回到跑道外侧']];
+ area.innerHTML='<div class="gameStory">按路线依次点击四个标记。点击错误会清空足迹，但不会扣除提示次数。</div><div class="orienteer">'+cards.map(function(c,i){return '<button class="markerCard '+(st.extra.seq.indexOf(i)>=0?'selected':'')+'" data-i="'+i+'"><b>'+c[0]+'</b><small>'+c[1]+'</small></button>'}).join('')+'</div><div id="gameCustomStatus" class="gameStatus">足迹：'+st.extra.seq.map(function(i){return cards[i][0]}).join(' → ')+'</div>';
+ var want=[0,1,2,3];area.querySelectorAll('.markerCard').forEach(function(btn){btn.onclick=function(){var i=+btn.dataset.i;if(st.extra.seq.length===0&&i!==want[0]){st.extra.seq=[];setStatus('起点应是西北角对应的终点线。',false);return}if(i!==want[st.extra.seq.length]){st.extra.seq=[];setStatus('方向卡被打乱，足迹已重置。',false);drawOrienteer();return}st.extra.seq.push(i);btn.classList.add('selected');setStatus('足迹：'+st.extra.seq.map(function(j){return cards[j][0]}).join(' → '),false);if(st.extra.seq.length===4)setReady('四个标记连成图书馆的建筑轮廓。')}});
+}
+function drawBooks(){
+ var st=pstate[active];if(!st.extra.seq)st.extra.seq=[];var books=[['蓝色书','无借阅章','BLUE'],['绿色书','页码最多','GREEN'],['红边书','最后一本','RED']];
+ area.innerHTML='<div class="gameStory">便签给的是筛选条件。请按“无章、厚页、红边”的顺序取三本书。选中的顺序会影响内页索引。</div><div class="bookShelf">'+books.map(function(b,i){return '<button class="bookCard '+(st.extra.seq.indexOf(i)>=0?'selected':'')+'" data-i="'+i+'"><div class="bookSpine">'+b[0]+'</div><b>'+b[1]+'</b><small>临时借阅册 '+(i+1)+'</small></button>'}).join('')+'</div><button class="gameButton" id="bookDecode" '+(st.extra.seq.length===3?'':'disabled')+'>读取内页索引</button><div id="gameCustomStatus" class="gameStatus">取书顺序：'+st.extra.seq.map(function(i){return books[i][0]}).join(' → ')+'</div>';
+ area.querySelectorAll('.bookCard').forEach(function(btn){btn.onclick=function(){var i=+btn.dataset.i;if(st.extra.seq.indexOf(i)<0&&st.extra.seq.length<3){st.extra.seq.push(i);drawBooks()}}});document.getElementById('bookDecode').onclick=function(){if(JSON.stringify(st.extra.seq)===JSON.stringify([0,1,2]))setReady('页码索引读出 MEDICAL。请在校园中判断对应建筑。');else{st.extra.seq=[];setStatus('便签顺序不对，三本书已放回书架。',false);drawBooks()}};
+}
+function drawFinal(){
+ var st=pstate[active];if(!st.extra.order)st.extra.order=[];var seals=[['南门','2'],['厚德馆','0'],['百川河','2'],['信苑','3'],['信义食堂','0'],['一附院','6'],['志诚操场','0'],['图书馆','7']];
+ area.innerHTML='<div class="gameStory">封蜡被打乱了。按小猫实际走过的八站路线依次点击，封蜡才会进入时间轴。全部归位后，日期会被拆成锁需要的三位数字。</div><div class="sealGrid">'+seals.map(function(s,i){return '<button class="seal '+(st.extra.order.indexOf(i)>=0?'used':'')+'" data-i="'+i+'" '+(st.extra.order.indexOf(i)>=0?'disabled':'')+'><b>'+s[0]+'</b><br><span>封蜡未揭示</span></button>'}).join('')+'</div><div class="finalOrder">'+(st.extra.order.length?st.extra.order.map(function(i){return '<span class="orderChip">'+seals[i][0]+' · '+seals[i][1]+'</span>'}).join(''):'等待第一枚封蜡')+'</div><button class="gameButton" id="finalReveal" '+(st.extra.order.length===8?'':'disabled')+'>展开时间轴</button><div id="gameCustomStatus" class="gameStatus">按路线放入封蜡，当前 '+st.extra.order.length+' / 8</div>';
+ area.querySelectorAll('.seal').forEach(function(btn){btn.onclick=function(){var i=+btn.dataset.i;var want=st.extra.order.length;if(i!==want){st.extra.order=[];setStatus('顺序错误，八枚封蜡重新散开。',false);drawFinal();return}st.extra.order.push(i);drawFinal()}});document.getElementById('finalReveal').onclick=function(){setReady('时间轴显示 2023-06-07。密码锁要求月份和日期，输入 607。')};
+}
+function buildPuzzle(st){
+ if(st.kind==='morse')drawMorse();else if(st.kind==='piano')drawPiano();else if(st.kind==='layers')drawLayers();else if(st.kind==='logic')drawLogic();else if(st.kind==='receipt')drawReceipt();else if(st.kind==='nonogram')drawNonogram();else if(st.kind==='orienteer')drawOrienteer();else if(st.kind==='books')drawBooks();else drawFinal();
+}
+function render(){var st=steps[active];title.textContent=(active+1)+' · '+st.place+' · '+st.title;text.textContent=st.text;rule.textContent=active===8?'请输入终局密码，完成时间胶囊。':'解开这一站的机关后，输入下一地点的名称。';root.querySelectorAll('.gameStation').forEach(function(b,i){b.classList.toggle('active',i===active);b.classList.toggle('done',i<solved);b.disabled=i>solved||(i===solved&&!locationReady)});progress.style.width=Math.round(solved/9*100)+'%';codeBox.style.display=solved>=9?'block':'none';makeAnswer();buildPuzzle(st)}
+function complete(){var st=steps[active];feedback.textContent=active===8?'时间胶囊打开了。终局密码正确，毕业日调查完成。':'地点确认。下一处线索已经写入调查档案。';feedback.className='ok';if(active===solved){solved++;localStorage.setItem('austGraduationSolvedV3',String(solved));if(solved<9){active=solved;locationReady=false}}render();updateLocationGate();if(solved>=9){openBtn.textContent='查看终局档案';openBtn.disabled=false;openBtn.classList.add('ready')}}
+function submit(){var st=steps[active];var answer=norm(input.value);if(!pstate[active].ready){feedback.textContent='先完成当前地点的机关，再提交地点答案。';feedback.className='bad';return}if(st.accept.map(norm).indexOf(answer)>=0){complete()}else{feedback.textContent=active===8?'密码不对。请按时间轴读取月份和日期。':'地点不匹配。回到中间结果，结合校园地图重新判断。';feedback.className='bad'}}
+function open(){if(active===solved&&solved<9&&!locationReady){feedback.textContent='还没有到达 '+gameLocations[solved].place+'。先让角色走到目标地点。';feedback.className='bad';return}document.getElementById('gameClueBackdrop').classList.add('open');render();setTimeout(function(){input.focus()},80)}
+function close(){document.getElementById('gameClueBackdrop').classList.remove('open')}
+openBtn.onclick=open;document.getElementById('gameClueClose').onclick=close;document.getElementById('gameAnswerSubmit').onclick=submit;document.getElementById('gameHint').onclick=function(){feedback.textContent='提示：'+steps[active].hint;feedback.className=''};document.getElementById('gameClueBackdrop').onclick=function(e){if(e.target===this)close()};input.addEventListener('keydown',function(e){if(e.key==='Enter')submit()});window.addEventListener('keydown',function(e){if(e.key==='Escape')close()});render();updateLocationGate();setInterval(updateLocationGate,300);setTimeout(function(){if(!document.body.classList.contains('walking')){var go=document.getElementById('go');if(go)go.click()}},800);
+})();
+`;
+    doc.body.appendChild(script);
+  });
+})();
+</script>
+</body>
+</html>
