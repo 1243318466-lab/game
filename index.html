@@ -6951,7 +6951,7 @@ function nextLifeFrame(){
 }
 
 
-window.onresize=()=>{climateEl.classList.remove('open');if(stick.id!==null)stick.box=padEl.getBoundingClientRect();render()};weather(0);choose('安理航拍');jump();window.onhashchange=jump;startExperience()
+window.onresize=()=>{climateEl.classList.remove('open');if(stick.id!==null)stick.box=padEl.getBoundingClientRect();render()};weather(0);choose('安理航拍');jump();window.onhashchange=jump;startExperience();setTimeout(()=>enterRoam(()=>eyes('南门')),900)
 </script>
 <style id="aust-game-layer-style">
 #graduationGameRoot{position:fixed;inset:0;z-index:20;pointer-events:none;font-family:"Microsoft YaHei UI","Microsoft YaHei",sans-serif;color:#193a34}
