@@ -7,10 +7,11 @@
 <style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#122c26}#world{display:block;border:0;width:100%;height:100%;background:#122c26}</style>
 </head>
 <body>
-<iframe id="world" title="安徽理工大学三维校园" src="index.html?v=base20261231"></iframe>
+<iframe id="world" title="安徽理工大学三维校园"></iframe>
 <script>
 (function(){
  var frame=document.getElementById('world');
+ frame.src='index.html?v=base20261231'+(new URLSearchParams(location.search).has('reset')?'&reset=1':'');
  frame.addEventListener('load',function(){
    var doc=frame.contentDocument;
    if(!doc)return;
@@ -130,16 +131,17 @@ var steps=[
  {place:'医学院',target:'终局密码',kind:'final',title:'时间胶囊的八枚封蜡',text:'前八站得到的封蜡上分别留有一个数字。数字本身没有顺序，只有沿着猫走过的路线排列后才会成为一条日期。\\n\\n把八枚封蜡按路线放入时间轴，再读出日期。密码锁要求输入月份和日期，月份不补零。',hint:'路线顺序就是你完成八站的顺序。时间轴上的月份与日期会组成三位锁码。',accept:['607']}
 ];
 var gameLocations=[
- {place:'南门',x:0,y:-502,radius:78},
- {place:'厚德馆',x:80,y:-426,radius:110},
- {place:'百川河',x:7,y:-231,radius:86},
- {place:'信苑宿舍楼',x:250,y:-303,radius:92},
- {place:'信义食堂',x:481,y:-289,radius:92},
- {place:'一附院',x:674,y:327,radius:105},
- {place:'志诚操场',x:308,y:386,radius:105},
- {place:'图书馆',x:3.81,y:223,radius:92},
- {place:'医学院',x:444,y:76,radius:105}
+ {place:'南门',x:0,y:-502,radius:180},
+ {place:'厚德馆',x:80,y:-426,radius:180},
+ {place:'百川河',x:7,y:-231,radius:160},
+ {place:'信苑宿舍楼',x:250,y:-303,radius:160},
+ {place:'信义食堂',x:481,y:-289,radius:160},
+ {place:'一附院',x:674,y:327,radius:180},
+ {place:'志诚操场',x:308,y:386,radius:180},
+ {place:'图书馆',x:3.81,y:223,radius:160},
+ {place:'医学院',x:444,y:76,radius:180}
 ];
+if(new URLSearchParams(location.search).has('reset')){try{localStorage.removeItem('austGraduationSolvedV3')}catch(e){}}
 var saved=parseInt(localStorage.getItem('austGraduationSolvedV3')||'0',10);if(!isFinite(saved)||saved<0||saved>9)saved=0;
 var solved=saved,active=Math.min(saved,8),locationReady=false;
 var pstate=steps.map(function(){return {ready:false,extra:{}}});
