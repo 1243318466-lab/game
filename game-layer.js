@@ -36,10 +36,13 @@ function norm(v){return String(v||'').trim().toUpperCase().replace(/[\s·,，。
 function currentPlayerXY(){try{if(typeof street==='undefined'||!street||typeof x!=='number'||typeof y!=='number')return null;return [x,y]}catch(e){return null}}
 function updateSceneEvidence(){
  var ex=pstate[0].extra,show=solved===0&&locationReady;
- if(!show){sceneEvidenceLayer.classList.remove('show');sceneEvidenceLayer.innerHTML='';return}
+ if(!show){sceneEvidenceLayer.classList.remove('show');sceneEvidenceLayer.style.display='none';sceneEvidenceLayer.style.pointerEvents='none';sceneEvidenceLayer.innerHTML='';return}
  var radio=!!ex.radio,table=!!ex.table;
  sceneEvidenceLayer.classList.add('show');
- sceneEvidenceLayer.innerHTML='<div class="sceneSearchHint">南门附近有两件毕业日物证，靠近并检查它们</div><button class="sceneEvidencePin '+(radio?'found':'')+'" id="sceneRadioPin" aria-label="检查门卫亭旁的对讲机"><span class="radioAntenna"></span><span class="radioShell"><i class="radioSpeaker"></i><i class="radioLed '+(radio?'pulseOn':'')+'"></i></span><b>'+(radio?'已找到 · 闪灯对讲机':'门卫亭旁 · 黑色物件')+'</b><small>'+(radio?'指示灯正在循环闪烁':'点击翻转机身，检查指示灯')+'</small></button><button class="sceneEvidencePin '+(table?'found':'')+'" id="sceneTablePin" aria-label="检查长椅下的摩斯密码表"><span class="scenePaperIcon"></span><b>'+(table?'已找到 · 摩斯密码表':'长椅下 · 折叠纸张')+'</b><small>'+(table?'字母与点划线对照表':'纸角露出点划线')+'</small></button>';
+ sceneEvidenceLayer.style.display='block';
+ sceneEvidenceLayer.style.pointerEvents='auto';
+ sceneEvidenceLayer.style.zIndex='999';
+ sceneEvidenceLayer.innerHTML='<div class="sceneSearchHint">南门附近有两件毕业日物证，靠近并检查它们</div><button class="sceneEvidencePin '+(radio?'found':'')+'" id="sceneRadioPin" style="left:18%;top:42%" aria-label="检查门卫亭旁的对讲机"><span class="radioAntenna"></span><span class="radioShell"><i class="radioSpeaker"></i><i class="radioLed '+(radio?'pulseOn':'')+'"></i></span><b>'+(radio?'已找到 · 闪灯对讲机':'门卫亭旁 · 黑色物件')+'</b><small>'+(radio?'指示灯正在循环闪烁':'点击翻转机身，观察指示灯')+'</small></button><button class="sceneEvidencePin '+(table?'found':'')+'" id="sceneTablePin" style="left:68%;top:49%" aria-label="检查长椅下的摩斯密码表"><span class="scenePaperIcon"></span><b>'+(table?'已找到 · 摩斯密码表':'长椅下 · 折叠纸张')+'</b><small>'+(table?'字母与点划线对照表':'纸角露出点划线')+'</small></button>';
  document.getElementById('sceneRadioPin').onclick=function(){if(radio)return;ex.radio=true;active=0;render();document.getElementById('gameClueBackdrop').classList.add('open');setStatus('你从门卫亭旁取下了对讲机。还需要在长椅下找到摩斯表。',true);updateSceneEvidence()};
  document.getElementById('sceneTablePin').onclick=function(){if(table)return;ex.table=true;active=0;render();document.getElementById('gameClueBackdrop').classList.add('open');setStatus('你在长椅下找到摩斯表。还需要找到闪灯对讲机。',true);updateSceneEvidence()};
 }
