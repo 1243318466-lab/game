@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>安理 · 毕业日九站解谜</title>
+<style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#122c26}#world{display:block;border:0;width:100%;height:100%;background:#122c26}</style>
+</head>
+<body>
+<iframe id="world" title="安徽理工大学三维校园"></iframe>
+<script>
+(function(){
+  var frame=document.getElementById('world');
+  var version='game-layer-final-20270101';
+  function mountGameLayer(){
+    var doc=frame.contentDocument;
+    if(!doc||!doc.head||!doc.body)return;
+    if(doc.querySelector('script[data-game-layer]'))return;
+    var oldRoot=doc.getElementById('graduationGameRoot');
+    if(oldRoot)oldRoot.remove();
+    var link=doc.createElement('link');
+    link.rel='stylesheet';
+    link.href='game-layer.css?v='+version;
+    link.dataset.gameLayer='style';
+    doc.head.appendChild(link);
+    var script=doc.createElement('script');
+    script.src='game-layer.js?v='+version;
+    script.async=false;
+    script.dataset.gameLayer='true';
+    script.onload=function(){if(!doc.getElementById('graduationGameRoot'))console.error('毕业日游戏层未创建根节点')};
+    script.onerror=function(e){console.error('毕业日游戏层文件加载失败',e)};
+    doc.body.appendChild(script);
+  }
+  frame.addEventListener('load',function(){mountGameLayer();setTimeout(mountGameLayer,1200)});
+  frame.src='index.html?v=base20261231'+(new URLSearchParams(location.search).has('reset')?'&reset=1':'');
+  setTimeout(mountGameLayer,5000);
+})();
+</script>
+</body>
+</html>
