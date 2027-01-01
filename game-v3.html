@@ -11,11 +11,13 @@
 <script>
 (function(){
   var frame=document.getElementById('world');
-  var version='game-36f2e8ccc1facba8f6d008449b412e2c4c3885cc';
+  var version='game-0d2c08e79272653e1049bdc01fb34ecce8d09ee3';
   function mountGameLayer(){
     var doc=frame.contentDocument;
     if(!doc||!doc.head||!doc.body)return;
-    if(doc.getElementById('graduationGameRoot')||doc.querySelector('script[data-game-layer]'))return;
+    if(doc.querySelector('script[data-game-layer]'))return;
+    var oldRoot=doc.getElementById('graduationGameRoot');
+    if(oldRoot)oldRoot.remove();
     var link=doc.createElement('link');
     link.rel='stylesheet';
     link.href='game-layer.css?v='+version;
