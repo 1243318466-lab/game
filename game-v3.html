@@ -11,7 +11,6 @@
 <script>
 (function(){
  var frame=document.getElementById('world');
- frame.src='index.html?v=base20261231'+(new URLSearchParams(location.search).has('reset')?'&reset=1':'');
  frame.addEventListener('load',function(){
    var doc=frame.contentDocument;
    if(!doc)return;
@@ -296,6 +295,7 @@ openBtn.onclick=open;document.getElementById('gameClueClose').onclick=close;docu
 `;
    doc.body.appendChild(script);
  });
+ frame.src='index.html?v=base20261231'+(new URLSearchParams(location.search).has('reset')?'&reset=1':'');
 })();
 </script>
 </body>
