@@ -1,24 +1,11 @@
 <!doctype html>
 <html lang="zh-CN">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>安理 · 毕业日九站解谜</title>
-<style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#122c26}#world{display:block;border:0;width:100%;height:100%;background:#122c26}</style>
-</head>
-<body>
-<iframe id="world" title="安徽理工大学三维校园"></iframe>
-<script>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>安理 · 毕业日九站解谜</title>
+<style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#122c26}#world{display:block;border:0;width:100%;height:100%;background:#122c26}</style></head>
+<body><iframe id="world" title="安徽理工大学三维校园"></iframe><script>
 (function(){
  var frame=document.getElementById('world');
- frame.addEventListener('load',function(){
-   var doc=frame.contentDocument;
-   if(!doc)return;
-   var old=doc.getElementById('graduationGameRoot');
-   if(old)old.remove();
-   var style=doc.createElement('style');
-   style.id='aust-game-layer-style-runtime';
-   style.textContent=`
+ var styleText=`
 #graduationGameRoot{position:fixed;inset:0;z-index:20;pointer-events:none;font-family:"Microsoft YaHei UI","Microsoft YaHei",sans-serif;color:#193a34}
 #graduationGameRoot *{box-sizing:border-box}
 #graduationGameBadge{position:absolute;left:22px;top:92px;pointer-events:auto;background:rgba(255,253,246,.95);border:1px solid rgba(27,70,61,.18);border-radius:16px;padding:12px 16px;box-shadow:0 10px 30px rgba(15,48,40,.13);min-width:270px}
@@ -121,10 +108,7 @@
 .finalOrder{display:flex;flex-wrap:wrap;gap:6px;min-height:44px;padding:8px;border-radius:10px;background:#eef4ed}.orderChip{border:0;border-radius:8px;padding:7px 9px;background:#d5e9db;color:#245849;font-size:12px}.sealGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:9px 0}.seal{border:1px dashed #b4c9b6;border-radius:10px;padding:10px;background:#fafcf7;cursor:pointer;font-size:12px}.seal.locked{opacity:.45;cursor:not-allowed}.seal.used{background:#d9eee0;border-color:#4c9068}
 @media(max-width:700px){#graduationGameBadge{left:10px;top:74px;min-width:218px;padding:9px 11px}#gameClueOpen{right:10px;top:74px;padding:9px 11px}.gameStation{font-size:8px;padding:7px 2px}.gameStation strong{font-size:12px}#gameCluePanel{padding:17px;border-radius:16px}.pianoSheet{grid-template-columns:repeat(5,150px);overflow:auto}.bookShelf{grid-template-columns:1fr}.orienteer{grid-template-columns:1fr}}
 `;
-   doc.head.appendChild(style);
-   var script=doc.createElement('script');
-   script.id='aust-graduation-game-layer-runtime';
-   script.textContent=`
+ var scriptText=`
 (function(){
 'use strict';
 var places=['南门','厚德馆','百川河','信苑宿舍楼','信义食堂','一附院','志诚操场','图书馆','医学院'];
@@ -293,10 +277,17 @@ function close(){document.getElementById('gameClueBackdrop').classList.remove('o
 openBtn.onclick=open;document.getElementById('gameClueClose').onclick=close;document.getElementById('gameAnswerSubmit').onclick=submit;document.getElementById('gameHint').onclick=function(){feedback.textContent='提示：'+steps[active].hint;feedback.className=''};document.getElementById('gameClueBackdrop').onclick=function(e){if(e.target===this)close()};input.addEventListener('keydown',function(e){if(e.key==='Enter')submit()});window.addEventListener('keydown',function(e){if(e.key==='Escape')close()});render();updateLocationGate();setInterval(updateLocationGate,300);setTimeout(function(){if(!document.body.classList.contains('walking')){var go=document.getElementById('go');if(go)go.click()}},800);
 })();
 `;
-   doc.body.appendChild(script);
- });
+ var mounted=false;
+ function mount(){
+   if(mounted)return;
+   var doc=frame.contentDocument;
+   if(!doc||!doc.body||!doc.head)return;
+   if(doc.getElementById('graduationGameRoot')){mounted=true;return;}
+   var style=doc.createElement('style'); style.id='aust-game-layer-style-runtime'; style.textContent=styleText; doc.head.appendChild(style);
+   try{doc.defaultView.eval(scriptText);mounted=true;}catch(e){console.error('毕业日游戏层挂载失败',e);}
+ }
+ frame.addEventListener('load',function(){mount();setTimeout(mount,1200);});
  frame.src='index.html?v=base20261231'+(new URLSearchParams(location.search).has('reset')?'&reset=1':'');
+ setTimeout(mount,5000);
 })();
-</script>
-</body>
-</html>
+</script></body></html>
