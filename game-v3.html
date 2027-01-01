@@ -284,7 +284,19 @@ openBtn.onclick=open;document.getElementById('gameClueClose').onclick=close;docu
    if(!doc||!doc.body||!doc.head)return;
    if(doc.getElementById('graduationGameRoot')){mounted=true;return;}
    var style=doc.createElement('style'); style.id='aust-game-layer-style-runtime'; style.textContent=styleText; doc.head.appendChild(style);
-   try{doc.defaultView.eval(scriptText);mounted=true;}catch(e){console.error('毕业日游戏层挂载失败',e);}
+   try{
+     doc.defaultView.eval(scriptText);
+     if(doc.getElementById('graduationGameRoot')) mounted=true;
+   }catch(e){console.warn('eval挂载失败，改用脚本节点',e);}
+   if(!mounted && !doc.getElementById('graduationGameRoot')){
+     try{
+       var node=doc.createElement('script');
+       node.id='aust-graduation-game-layer-runtime';
+       node.textContent=scriptText;
+       doc.body.appendChild(node);
+       if(doc.getElementById('graduationGameRoot')) mounted=true;
+     }catch(e2){console.error('毕业日游戏层挂载失败',e2);}
+   }
  }
  frame.addEventListener('load',function(){mount();setTimeout(mount,1200);});
  frame.src='index.html?v=base20261231'+(new URLSearchParams(location.search).has('reset')?'&reset=1':'');
