@@ -51,7 +51,7 @@ function updateLocationGate(){
  if(!target){locationReady=true;openBtn.disabled=false;openBtn.classList.add('ready');openBtn.textContent='查看终局档案';arrival.textContent='九站已完成，可以回看终局档案';updateSceneEvidence();return}
  var pos=currentPlayerXY(),dist=pos?Math.hypot(pos[0]-target.x,pos[1]-target.y):Infinity;
  locationReady=dist<=target.radius;
- if(!pos){openBtn.disabled=true;openBtn.classList.remove('ready');openBtn.textContent='开始漫游';arrival.textContent='从南门出发，沿着你解出的地点寻找下一份线索。'}
+ if(!pos){openBtn.disabled=true;openBtn.classList.remove('ready');openBtn.textContent='开始漫游';arrival.textContent='点击“开始漫游”，从南门出发。进入南门搜索区后检查门卫亭和长椅。'}
  else if(locationReady){openBtn.disabled=false;openBtn.classList.add('ready');openBtn.textContent='打开当前线索';arrival.textContent=solved===0?'已进入南门搜索区。先寻找门卫亭旁的对讲机和长椅下的摩斯表。':'已进入线索区域，场景物证已解锁。'}
  else{openBtn.disabled=true;openBtn.classList.remove('ready');openBtn.textContent='继续寻找线索';arrival.textContent='按上一站推理前往下一处地点 · 还需接近 '+Math.max(0,Math.round(dist-target.radius))+' 米'}
  updateSceneEvidence();
